@@ -1,0 +1,19 @@
+{
+  "name": "ai-agent-harness",
+  "displayName": "AI Agent Harness",
+  "version": "1.0.0",
+  "description": "Arcabouço multiagente de governança, controle de estado, Clean Architecture e qualidade agnóstico de stack (Maestro, Analista, Engenheiro, Tester e Revisor).",
+  "author": {
+    "name": "Victor Oliveira",
+    "url": "https://github.com/victoroliveira59"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/victoroliveira59/ai-agent-harness"
+  },
+  "suggestedPrompts": [
+    "Inicializar um novo projeto com a estrutura completa do AI Agent Harness",
+    "Executar o protocolo do Maestro para verificar o estado atual do projeto",
+    "Delegar e executar a próxima task ativa seguindo o fluxo Analista -> Engenheiro -> Tester -> Revisor"
+  ]
+}
