@@ -42,3 +42,11 @@ model: flash
 | Revisor | `flash` | Faz uma revisão independente com foco nos critérios e segurança. |
 
 Essa configuração concentra o nível `pro` na implementação e mantém os demais agentes no nível mais econômico. Para priorizar ainda mais o custo, mude `agents/engenheiro.md` para `model: flash`. Para herdar o modelo escolhido na conversa em qualquer papel, use `model: inherit` naquele arquivo. Os agentes do plugin não controlam o modelo da conversa principal.
+
+## Usar o Harness no Kiro
+
+O diretório `.kiro/` contém uma adaptação para o Kiro: steering permanente, cinco agentes personalizados e um workflow reutilizável. Abra este repositório como workspace confiável no Kiro e habilite **Workflows** nas configurações do workspace. Em uma nova sessão, execute `/workflow run` e selecione `ai-agent-harness`; informe a task, fase, identificador e diretório de relatórios (por exemplo, `docs/agent-runs/phase-01/T01.01`).
+
+O recipe segue o fluxo Analista → Engenheiro → Tester → Revisor, com Maestro controlando DoR/DoD e até três rodadas de correção. Os agentes usam o modelo da sessão por padrão; para escolher outro modelo por perfil, configure o campo `model` no arquivo correspondente em `.kiro/agents/`. Antes do primeiro uso, peça ao Kiro para executar `validate_workflow` em `.kiro/workflows/ai-agent-harness.workflow.yaml`.
+
+Consulte a documentação do Kiro sobre [workflows](https://kiro.dev/docs/workflows/), [criação de recipes](https://kiro.dev/docs/workflows/authoring/), [steering](https://kiro.dev/docs/steering/) e [agentes personalizados](https://kiro.dev/docs/custom-agents/).

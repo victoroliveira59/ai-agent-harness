@@ -1,0 +1,134 @@
+name: ai-agent-harness
+description: Fluxo sequencial do AI Agent Harness para análise, implementação, testes, revisão independente e controle de até três correções.
+inputs:
+  task: prompt
+  phase: string
+  task_id: string
+  run_dir: string
+steps:
+  - type: step
+    id: harness-preflight
+    agent: harness-maestro
+    prompt: >
+      Inicie a task {{task_id}} da fase {{phase}}. Objetivo: {{task}}.
+      Leia .ai/HARNESS.md, .ai/workflow-state.md, .ai/tasks.md e os registros recentes.
+      Reconcilie estado com o repositório e valide DoR. Se faltar bootstrap, dependência,
+      escopo claro, critérios testáveis ou decisão necessária, não autorize implementação:
+      registre BLOCKED, descreva a ação humana necessária e envie send_message com
+      severity warning para pausar o workflow. Caso esteja READY, mantenha a task em
+      READY e delegue sequencialmente ao Analista. Não implemente código.
+  - type: step
+    id: harness-analysis
+    agent: harness-analista
+    prompt: >
+      Analise a task {{task_id}} da fase {{phase}}: {{task}}. Use o resultado de
+      preflight {{harness-preflight.output}}. Se não estiver READY, não prossiga.
+      Formalize requisitos, regras e critérios verificáveis; registre dúvidas e salve
+      {{run_dir}}/analysis-report.md. Não implemente código.
+    artifacts:
+      analysis: "{{run_dir}}/analysis-report.md"
+  - type: step
+    id: harness-implementation-gate
+    agent: harness-maestro
+    prompt: >
+      Revise a análise da task {{task_id}} em {{artifacts.analysis}}. Se existirem
+      decisões pendentes, dependências não resolvidas ou critérios não testáveis, marque
+      BLOCKED, descreva o motivo e envie send_message com severity warning para pausar
+      antes de qualquer alteração de código. Caso contrário, confirme READY, registre
+      IN_PROGRESS em .ai/workflow-state.md e .ai/tasks.md e autorize o Engenheiro. Não
+      implemente código.
+  - type: step
+    id: harness-implementation
+    agent: harness-engenheiro
+    prompt: >
+      Implemente a task {{task_id}} da fase {{phase}}: {{task}}. Use a análise
+      {{artifacts.analysis}} e verifique que o Maestro autorizou IN_PROGRESS. Respeite
+      escopo e Clean Architecture, adicione testes unitários e execute build/testes.
+      Registre relatório e evidências em {{run_dir}}/implementation-report.md.
+    artifacts:
+      implementation: "{{run_dir}}/implementation-report.md"
+  - type: step
+    id: harness-test-initial
+    agent: harness-tester
+    prompt: >
+      Valide a implementação da task {{task_id}}. Leia {{artifacts.analysis}} e
+      {{artifacts.implementation}}, execute testes reais e salve {{run_dir}}/test-report.md.
+      Documente comandos, resultados e evidências. Não altere código nem estado oficial.
+    artifacts:
+      initial_test: "{{run_dir}}/test-report.md"
+  - type: step
+    id: harness-review-initial
+    agent: harness-revisor
+    prompt: >
+      Revise independentemente o diff da task {{task_id}}, usando {{artifacts.analysis}},
+      {{artifacts.implementation}} e {{artifacts.initial_test}}. Salve o relatório e
+      {{run_dir}}/validation.json com approved/status/findings. Só aprove se testes e
+      critérios estiverem comprovados e não houver achados CRITICAL/HIGH.
+    artifacts:
+      initial_review: "{{run_dir}}/review-report.md"
+      validation: "{{run_dir}}/validation.json"
+  - type: repeat
+    id: harness-correction-loop
+    maxIterations: 3
+    onMaxIterations: continue
+    stopCondition:
+      fileCheck:
+        path: "{{run_dir}}/validation.json"
+        jsonPath: approved
+        value: true
+    steps:
+      - type: step
+        id: harness-maestro-before-correction
+        agent: harness-maestro
+        prompt: >
+          Leia {{run_dir}}/validation.json e o estado oficial. Se approved=true, marque
+          DONE apenas após confirmar todos os itens da DoD; instrua os passos seguintes
+          a não alterar código. Se approved=false e ainda houver rodadas disponíveis,
+          incremente o contador cumulativo de correções (máximo 3), atualize estado para
+          NEEDS_CHANGES e formalize os achados. Se a terceira correção já foi consumida,
+          marque BLOCKED e não autorize nova alteração. Atualize estado/log somente como
+          autoridade do Harness.
+      - type: step
+        id: harness-correction
+        agent: harness-engenheiro
+        prompt: >
+          Consulte o estado oficial e {{run_dir}}/validation.json. Se status for DONE
+          ou BLOCKED, não altere código. Se estiver NEEDS_CHANGES, corrija somente os
+          achados autorizados, atualize o relatório de implementação e execute build e
+          testes unitários. Preserve o escopo e não altere o contador oficial.
+      - type: step
+        id: harness-retest
+        agent: harness-tester
+        prompt: >
+          Reexecute os testes pertinentes após a correção da task {{task_id}}. Registre
+          evidências atualizadas em {{run_dir}}/test-report.md. Não declare sucesso sem
+          execução real e não altere estado oficial.
+      - type: step
+        id: harness-rereview
+        agent: harness-revisor
+        prompt: >
+          Revise o diff corrigido e o relatório {{run_dir}}/test-report.md. Atualize
+          {{run_dir}}/review-report.md e {{run_dir}}/validation.json. approved=true só
+          quando todos os critérios e testes estiverem comprovados e não houver achados
+          CRITICAL/HIGH; caso contrário use approved=false e liste achados acionáveis.
+      - type: step
+        id: harness-maestro-after-review
+        agent: harness-maestro
+        prompt: >
+          Leia {{run_dir}}/validation.json e reconcilie a task. Se aprovada, confirme DoD,
+          marque DONE e registre log. Se reprovada e o contador chegou a 3/3, marque
+          BLOCKED, registre esgotamento do limite e interrompa para intervenção humana.
+          Se reprovada antes de 3/3, mantenha NEEDS_CHANGES para a próxima rodada. Não
+          implemente código. Atualize .ai/workflow-state.md, .ai/tasks.md e
+          .ai/execution-log.md conforme necessário.
+  - type: step
+    id: harness-final-report
+    agent: harness-maestro
+    prompt: >
+      Consolide a execução da task {{task_id}} da fase {{phase}}. Confirme status real
+      em .ai/workflow-state.md e {{run_dir}}/validation.json, confira relatórios e
+      evidências e salve {{run_dir}}/maestro-report.md. Se BLOCKED, explique o motivo e
+      não avance para outra task. Se DONE, informe artefatos e comandos comprovados.
+      Não declare sucesso sem evidência.
+    artifacts:
+      final_report: "{{run_dir}}/maestro-report.md"
