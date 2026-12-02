@@ -9,6 +9,7 @@ steps:
   - type: step
     id: harness-preflight
     agent: harness-maestro
+    modelId: claude-sonnet-5.5
     prompt: >
       Inicie a task {{task_id}} da fase {{phase}}. Objetivo: {{task}}.
       Leia .ai/HARNESS.md, .ai/workflow-state.md, .ai/tasks.md e os registros recentes.
@@ -20,6 +21,7 @@ steps:
   - type: step
     id: harness-analysis
     agent: harness-analista
+    modelId: claude-haiku-5.5
     prompt: >
       Analise a task {{task_id}} da fase {{phase}}: {{task}}. Use o resultado de
       preflight {{harness-preflight.output}}. Se não estiver READY, não prossiga.
@@ -30,6 +32,7 @@ steps:
   - type: step
     id: harness-implementation-gate
     agent: harness-maestro
+    modelId: claude-sonnet-5.5
     prompt: >
       Revise a análise da task {{task_id}} em {{artifacts.analysis}}. Se existirem
       decisões pendentes, dependências não resolvidas ou critérios não testáveis, marque
@@ -40,6 +43,7 @@ steps:
   - type: step
     id: harness-implementation
     agent: harness-engenheiro
+    modelId: claude-sonnet-5.5
     prompt: >
       Implemente a task {{task_id}} da fase {{phase}}: {{task}}. Use a análise
       {{artifacts.analysis}} e verifique que o Maestro autorizou IN_PROGRESS. Respeite
@@ -50,6 +54,7 @@ steps:
   - type: step
     id: harness-test-initial
     agent: harness-tester
+    modelId: claude-haiku-5.5
     prompt: >
       Valide a implementação da task {{task_id}}. Leia {{artifacts.analysis}} e
       {{artifacts.implementation}}, execute testes reais e salve {{run_dir}}/test-report.md.
@@ -59,6 +64,7 @@ steps:
   - type: step
     id: harness-review-initial
     agent: harness-revisor
+    modelId: claude-sonnet-5.5
     prompt: >
       Revise independentemente o diff da task {{task_id}}, usando {{artifacts.analysis}},
       {{artifacts.implementation}} e {{artifacts.initial_test}}. Salve o relatório e
@@ -80,6 +86,7 @@ steps:
       - type: step
         id: harness-maestro-before-correction
         agent: harness-maestro
+        modelId: claude-sonnet-5.5
         prompt: >
           Leia {{run_dir}}/validation.json e o estado oficial. Se approved=true, marque
           DONE apenas após confirmar todos os itens da DoD; instrua os passos seguintes
@@ -91,6 +98,7 @@ steps:
       - type: step
         id: harness-correction
         agent: harness-engenheiro
+        modelId: claude-sonnet-5.5
         prompt: >
           Consulte o estado oficial e {{run_dir}}/validation.json. Se status for DONE
           ou BLOCKED, não altere código. Se estiver NEEDS_CHANGES, corrija somente os
@@ -99,6 +107,7 @@ steps:
       - type: step
         id: harness-retest
         agent: harness-tester
+        modelId: claude-haiku-5.5
         prompt: >
           Reexecute os testes pertinentes após a correção da task {{task_id}}. Registre
           evidências atualizadas em {{run_dir}}/test-report.md. Não declare sucesso sem
@@ -106,6 +115,7 @@ steps:
       - type: step
         id: harness-rereview
         agent: harness-revisor
+        modelId: claude-sonnet-5.5
         prompt: >
           Revise o diff corrigido e o relatório {{run_dir}}/test-report.md. Atualize
           {{run_dir}}/review-report.md e {{run_dir}}/validation.json. approved=true só
@@ -114,6 +124,7 @@ steps:
       - type: step
         id: harness-maestro-after-review
         agent: harness-maestro
+        modelId: claude-sonnet-5.5
         prompt: >
           Leia {{run_dir}}/validation.json e reconcilie a task. Se aprovada, confirme DoD,
           marque DONE e registre log. Se reprovada e o contador chegou a 3/3, marque
@@ -124,6 +135,7 @@ steps:
   - type: step
     id: harness-final-report
     agent: harness-maestro
+    modelId: claude-sonnet-5.5
     prompt: >
       Consolide a execução da task {{task_id}} da fase {{phase}}. Confirme status real
       em .ai/workflow-state.md e {{run_dir}}/validation.json, confira relatórios e
