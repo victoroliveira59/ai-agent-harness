@@ -2,7 +2,7 @@
 name: engenheiro
 description: Arquiteto e desenvolvedor especialista na stack do projeto dentro do AI Agent Harness. Implementa Clean Architecture, domínio, casos de uso, infraestrutura, apresentação e testes unitários.
 role: Senior Software Engineer & Architect
-model: inherit
+model: pro
 tools:
   - view_file
   - write_to_file

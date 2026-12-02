@@ -2,7 +2,7 @@
 name: revisor
 description: Revisor independente de código, segurança e arquitetura no AI Agent Harness. Inspeciona diffs, integridade estrutural, vulnerabilidades OWASP e conformidade com critérios de aceite.
 role: Independent Code & Security Reviewer
-model: inherit
+model: flash
 tools:
   - view_file
   - write_to_file

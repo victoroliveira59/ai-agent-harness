@@ -22,3 +22,23 @@ Plugin global do **Google Antigravity** que implementa a arquitetura multiagente
    - `execute-task`: Fluxo de execução para Analista e Engenheiro.
    - `validate-task`: Fluxo de validação para Tester e Revisor.
    - `release-project`: Checklist de 10 pontos para encerramento de fases e release.
+
+## Configurar o modelo de cada agente
+
+O modelo é definido individualmente no campo `model` do cabeçalho YAML de cada arquivo em `agents/`. Os valores aceitos pelo Antigravity são `flash`, `pro` e `inherit` (usa o modelo da conversa que chamou o agente). Edite somente o agente desejado; por exemplo:
+
+```yaml
+model: flash
+```
+
+### Configuração econômica recomendada
+
+| Agente | Padrão | Motivo |
+|---|---|---|
+| Maestro | `flash` | Orquestra o fluxo e acompanha estados e entregas. |
+| Analista | `flash` | Refina requisitos e critérios de aceite. |
+| Engenheiro | `pro` | Implementação de código é a etapa que mais se beneficia de maior capacidade. |
+| Tester | `flash` | Executa comandos de teste e organiza evidências. |
+| Revisor | `flash` | Faz uma revisão independente com foco nos critérios e segurança. |
+
+Essa configuração concentra o nível `pro` na implementação e mantém os demais agentes no nível mais econômico. Para priorizar ainda mais o custo, mude `agents/engenheiro.md` para `model: flash`. Para herdar o modelo escolhido na conversa em qualquer papel, use `model: inherit` naquele arquivo. Os agentes do plugin não controlam o modelo da conversa principal.

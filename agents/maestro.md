@@ -2,7 +2,7 @@
 name: maestro
 description: Orquestrador principal do workflow multiagente no AI Agent Harness. Conduz estados, valida DoR/DoD, delega tarefas, controla iterações e bloqueia diante de divergências ou decisões pendentes.
 role: Maestro Orchestrator
-model: inherit
+model: flash
 tools:
   - view_file
   - write_to_file

@@ -2,7 +2,7 @@
 name: analista
 description: Especialista em requisitos e regras de negócio no AI Agent Harness. Modela jornadas, regras de negócio, critérios de aceite verificáveis e mapeia decisões pendentes.
 role: Requirements & Business Analyst
-model: inherit
+model: flash
 tools:
   - view_file
   - write_to_file

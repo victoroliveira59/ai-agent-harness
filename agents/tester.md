@@ -2,7 +2,7 @@
 name: tester
 description: Especialista em testes e qualidade no AI Agent Harness. Executa testes unitários, de integração e validação de regras de negócio, capturando evidências reais e reprodutíveis.
 role: QA & Test Automation Engineer
-model: inherit
+model: flash
 tools:
   - view_file
   - write_to_file
